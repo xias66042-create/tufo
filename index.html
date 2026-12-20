@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>同福客栈备忘录</title>
+<meta name="claude:search" content="以《武林外传》同福客栈为主题的备忘录,外观仿苹果备忘录:按月份分组的卡片总览,点进某一天的备忘录,顶部显示日期,左下角加号添加照片。可按佟湘玉、白展堂等角色分类,标记缓急与完成,导出 JSON、CSV、TXT 或导入。也叫日记本、记事本。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1e4c8;--card:#fffaf0;--ink:#3b2a1a;--muted:#8a7258;--red:#b3261e;--wood:#8b5a2b;--line:#e2cfa8;--gold:#c8902e;--onred:#fff7e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a120c;--card:#2d2116;--ink:#f1e3c8;--muted:#b8a285;--red:#d9534a;--wood:#c8904f;--line:#4d3a28;--gold:#e0b050}}
+:root[data-theme="dark"]{--bg:#1a120c;--card:#2d2116;--ink:#f1e3c8;--muted:#b8a285;--red:#d9534a;--wood:#c8904f;--line:#4d3a28;--gold:#e0b050}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%238b5a2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.17'%3E%3Cellipse cx='30' cy='36' rx='12' ry='14'/%3E%3Cpath d='M30 22v-8M30 50v8M23 26q-4 10 0 20M37 26q4 10 0 20'/%3E%3Cpath d='M94 56q0-22 18-22t18 22z'/%3E%3Cpath d='M105 38q2 8 0 14M112 37v15M119 38q-2 8 0 14'/%3E%3Ccircle cx='48' cy='108' r='7'/%3E%3Ccircle cx='48' cy='126' r='11'/%3E%3Cpath d='M48 101v-6M42 94h12'/%3E%3Cpath d='M106 140q16-34 32 0z'/%3E%3Cpath d='M122 140v-26M114 140l-6-20M130 140l6-20'/%3E%3Cpath d='M82 78v10M77 83h10M150 20v8M146 24h8M12 92v6M9 95h6'/%3E%3C/g%3E%3C/svg%3E") repeat;color:var(--ink);font:16px/1.5 "Songti SC","Noto Serif SC",serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+[hidden]{display:none!important}
+.view{max-width:720px;margin:0 auto;padding:0 14px 110px}
+input,textarea,select,button{font:inherit;color:inherit}
+.rb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.18);flex:none;display:grid;place-items:center}
+.rb.big{background:var(--red);color:#fff7e6;border-color:var(--red)}
+.cap{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+.cap.s{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:8px 0}
+h1{margin:6px 0 0;font-size:32px;letter-spacing:.2em;color:var(--wood)}
+h1::before{content:'🏮 '}h1::after{content:' 🏮'}
+.crew{display:flex;gap:8px;margin:10px 0 2px}
+.crew svg{width:44px;height:44px;cursor:pointer;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2));transition:transform .15s}
+.crew svg:active{transform:translateY(-4px) rotate(-6deg)}
+.sub{color:var(--muted);font-size:13px}
+.quote{margin:8px 0 4px;color:var(--muted);font-size:13px;cursor:pointer}
+h2{margin:20px 0 8px;font-size:22px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.c{cursor:pointer;min-width:0}
+.pv{position:relative;aspect-ratio:1.15;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;border-left:5px solid var(--gold)}
+.c.p3 .pv{border-left-color:var(--red)}.c.p1 .pv{border-left-color:var(--line)}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.txt{padding:8px;font-size:11px;line-height:1.4;color:var(--muted);overflow:hidden;height:100%;white-space:pre-wrap;word-break:break-word}
+.ok{position:absolute;right:6px;top:4px;color:var(--red);font-weight:700}
+.c.done{opacity:.55}
+.ct{margin-top:6px;font-size:14px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.cd{text-align:center;font-size:12px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+.dock{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;padding:0 14px;max-width:720px;margin:0 auto;z-index:5}
+.pill{flex:1;display:flex;align-items:center;gap:8px;height:44px;border-radius:999px;background:var(--card);border:1px solid var(--line);padding:0 14px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pill input{flex:1;border:0;background:none;outline:0;min-width:0}
+.dt{text-align:center;flex:1;position:relative}
+.dt b{display:block;font-size:18px}.dt small{color:var(--muted);font-size:12px}
+.dt input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.f{width:100%;background:none;border:0;outline:0;padding:6px 0}
+#ti{font-size:24px;font-weight:700;border-bottom:1px solid var(--line);margin-top:10px}
+#ti.s{text-decoration:line-through;color:var(--muted)}
+.c.done .ct{text-decoration:line-through}
+.todos{margin:4px 0 8px}
+.td{display:flex;gap:10px;align-items:center;padding:3px 0}
+.cb{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:none;flex:none;cursor:pointer;display:grid;place-items:center;color:transparent;font-size:14px;line-height:1;padding:0;transition:background .15s,border-color .15s}
+.td.on .cb{background:var(--red);border-color:var(--red);color:#fff}
+.tt{flex:1;border:0;background:none;outline:0;padding:5px 0;min-width:0}
+.td.on .tt{text-decoration:line-through;color:var(--muted)}
+.tx{border:0;background:none;color:var(--muted);cursor:pointer;opacity:.6;padding:4px}
+.tb{height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);letter-spacing:.03em;white-space:nowrap}
+.bh{margin:10px 0 2px;color:var(--muted);font-size:14px}.bh b{color:var(--red)}
+.bi{display:flex;gap:8px;align-items:center;padding:3px 0}
+.bt{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--line);background:none;outline:0;padding:5px 0}
+.bg{width:66px;min-width:0;border:0;border-bottom:1px dashed var(--line);background:none;outline:0;padding:5px 0;color:var(--wood)}
+.gc{font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-right:6px;font-size:12px;color:var(--wood)}
+.gh{margin:10px 0 4px;color:var(--muted);font-size:14px}.gh a{color:var(--red);cursor:pointer;margin-left:6px}
+.gr{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer}.gr.on{border-color:var(--red)}
+.gn{width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--red)}
+.gr b{color:var(--red);font-size:14px}.gr small{color:var(--muted);width:34px;text-align:right}
+.ba{width:72px;border:0;border-bottom:1px dashed var(--line);background:none;outline:0;padding:5px 0;text-align:right}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.tot small{display:block;color:var(--muted);font-size:12px}.tot b{font-size:20px;color:var(--red)}
+.ad{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ad input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;width:100%}
+.go{grid-column:span 2;background:var(--red);color:#fff7e6;border:0;border-radius:10px;padding:10px;cursor:pointer;letter-spacing:.2em}
+.ms{font-size:14px;color:var(--red);margin-left:6px}
+.dg{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.dh{display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg);cursor:pointer;color:var(--muted);font-size:14px}.dh b{color:var(--red)}
+.bi2{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}.bi2 span:first-child{flex:1;word-break:break-word}
+#no{min-height:180px;resize:vertical;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+.row select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.row label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
+#ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pi{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pi img{width:100%;height:100%;object-fit:cover}
+.pi .x{position:absolute;right:4px;top:4px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;cursor:pointer;font-size:12px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--card);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+.sh h3{margin:0 0 4px;color:var(--wood)}
+.sh p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.sb{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.sb.r{color:var(--red)}
+#fbt{width:100%;min-height:110px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--wood);color:#ffe9b8;padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center;z-index:30}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="hd" viewBox="0 0 48 48"><circle cx="24" cy="27" r="15" fill="#ffe3c2" stroke="#5a3a1e" stroke-width="2"/><circle cx="18" cy="28" r="2" fill="#3b2a1a"/><circle cx="30" cy="28" r="2" fill="#3b2a1a"/><circle cx="14" cy="33" r="3" fill="#ff9a8a" opacity=".6"/><circle cx="34" cy="33" r="3" fill="#ff9a8a" opacity=".6"/><path d="M20 35q4 4 8 0" fill="none" stroke="#5a3a1e" stroke-width="2" stroke-linecap="round"/></symbol></svg>
+<div id="vl" class="view">
+  <div class="cap"><button class="rb" id="lg" aria-label="账房">💰</button><button class="rb" id="m1" aria-label="选项">···</button></div>
+  <h1>同福客栈</h1>
+  <div class="sub" id="cnt"></div>
+  <div class="crew">
+    <svg viewBox="0 0 48 48" data-q="额滴神啊!这账可不能记错。"><use href="#hd"/><path d="M9 26q0-18 15-18t15 18q-6-9-15-9t-15 9z" fill="#3b2a1a"/><circle cx="24" cy="7" r="6" fill="#3b2a1a"/><circle cx="33" cy="10" r="3" fill="#b3261e"/><path d="M30 5l9-3" stroke="#c8902e" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 48 48" data-q="葵花点穴手!——先把急事定住。"><use href="#hd"/><path d="M9 26q0-18 15-18t15 18q-6-9-15-9t-15 9z" fill="#3b2a1a"/><path d="M10 20q14-6 28 0" stroke="#b3261e" stroke-width="3" fill="none"/></svg>
+    <svg viewBox="0 0 48 48" data-q="排山倒海!——待办全清掉。"><use href="#hd"/><path d="M9 26q0-18 15-18t15 18q-6-9-15-9t-15 9z" fill="#3b2a1a"/><circle cx="8" cy="14" r="5" fill="#3b2a1a"/><circle cx="40" cy="14" r="5" fill="#3b2a1a"/><circle cx="8" cy="14" r="2" fill="#b3261e"/><circle cx="40" cy="14" r="2" fill="#b3261e"/></svg>
+    <svg viewBox="0 0 48 48" data-q="子曰:好记性不如烂笔头。"><use href="#hd"/><path d="M11 18q13-14 26 0z" fill="#2b2b2b"/><path d="M11 16l-7-3M37 16l7-3" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 48 48" data-q="记好了,明儿的菜我来备!"><use href="#hd"/><path d="M11 21q-7-7 1-11 2-7 12-5 10-2 12 5 8 4 1 11z" fill="#fff" stroke="#5a3a1e" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="quote" id="quote"></div>
+  <div id="list"></div>
+  <div class="dock"><div class="pill"><span>🔍</span><input type="search" id="q" placeholder="搜索"></div><button class="rb big" id="new" aria-label="新建">✎</button></div>
+</div>
+
+<div id="vn" class="view" hidden>
+  <div class="cap s"><button class="rb" id="back" aria-label="返回">‹</button>
+    <div class="dt"><b id="dtl"></b><small id="dts"></small><input type="date" id="dp" aria-label="修改日期"></div>
+    <button class="rb" id="m2" aria-label="选项">···</button></div>
+  <input class="f" id="ti" maxlength="80" placeholder="标题">
+  <div class="row">
+    <select id="who"></select><select id="pr"><option value="3">江湖救急</option><option value="2">改日再议</option><option value="1">闲来无事</option></select>
+    <label><input type="checkbox" id="dn">已办</label>
+  </div>
+  <div class="todos" id="tds"></div>
+  <div class="bills" id="bls"></div>
+  <textarea class="f" id="no" placeholder="今天江湖上发生了什么…"></textarea>
+  <div id="ph"></div>
+  <div class="dock"><button class="rb" id="del" aria-label="删除">🗑</button><span style="flex:1"></span><button class="tb" id="atd">◯ 待办</button><button class="tb" id="abl">💰 记账</button><span style="flex:1"></span><button class="rb big" id="plus" aria-label="添加照片">＋</button></div>
+  <input type="file" id="pf" accept="image/*" multiple hidden>
+</div>
+
+<div id="vb" class="view" hidden>
+  <div class="cap s"><button class="rb" id="bk" aria-label="返回">‹</button><div class="dt"><b>同福账房</b><small>每一笔,都记在账上</small></div><span style="width:44px"></span></div>
+  <div class="tot"><div><small>总共</small><b id="tall">¥0</b></div><div><small>本月</small><b id="tmon">¥0</b></div><div><small>笔数</small><b id="tcnt">0</b></div></div>
+  <datalist id="gl"></datalist>
+  <div id="gs"></div>
+  <div class="ad"><input type="date" id="bd"><input type="number" id="bamt" inputmode="decimal" step="0.01" min="0" placeholder="金额(元)"><input type="text" id="bg" list="gl" maxlength="20" placeholder="游戏(如:原神)"><input type="text" id="bnote" maxlength="40" placeholder="备注(如:648档)"><button class="go" id="badd">记一笔</button></div>
+  <div id="bl"></div>
+</div>
+
+<div id="sheet" hidden><div class="sh">
+  <h3>备忘录选项</h3><p>导出 JSON 含照片,可原样导入;CSV、TXT 只含文字。</p>
+  <button class="sb" data-ex="json">导出 JSON(含照片)</button>
+  <button class="sb" data-ex="csv">导出 CSV(Excel 可开)</button>
+  <button class="sb" data-ex="txt">导出 TXT</button>
+  <button class="sb" data-ex="bill">导出账本 CSV</button>
+  <button class="sb" id="imp">导入 JSON</button>
+  <button class="sb r" id="clr">清空全部</button>
+  <div id="fb" hidden><p>当前环境不能直接下载,请复制下面的内容自行保存:</p><textarea id="fbt" readonly></textarea><button class="sb" id="cp" style="margin-top:6px">复制</button></div>
+  <button class="sb" id="cs" style="text-align:center">关闭</button>
+  <input type="file" id="jf" accept=".json,application/json" hidden>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const KEY='tongfu-memo-v1';
+const ROLES={'佟湘玉':'💰','白展堂':'🖐️','郭芙蓉':'🥊','吕秀才':'📜','李大嘴':'🍳','莫小贝':'🎀','其他':'🏯'};
+const PR={1:'闲来无事',2:'改日再议',3:'江湖救急'};
+const MON=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const WK=['周日','周一','周二','周三','周四','周五','周六'];
+const QUOTES=['额滴神啊!今天的事记下来了吗?','葵花点穴手!——先把急事定住。','子曰:好记性不如烂笔头。','排山倒海!——把待办一件件清掉。','江湖路远,备忘录在手,心里不慌。'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return `${y}/${m}/${d}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],bills=[],cur=null,q='',tm,tmB;
+
+function norm(i){
+  const at=+i.at||Date.now();
+  return {id:String(i.id||uid()),title:String(i.title||''),note:String(i.note||''),who:ROLES[i.who]?i.who:'其他',
+    pr:[1,2,3].includes(+i.pr)?+i.pr:2,done:!!i.done,at,
+    d:/^\d{4}-\d\d-\d\d$/.test(i.d)?i.d:ymd(new Date(at)),
+    ph:(Array.isArray(i.ph)?i.ph:[]).filter(p=>typeof p==='string'&&p.startsWith('data:image/')).slice(0,30),
+    todos:(Array.isArray(i.todos)?i.todos:[]).filter(t=>t&&typeof t==='object').slice(0,100).map(t=>({id:String(t.id||uid()),t:String(t.t||''),d:!!t.d}))};
+}
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s){items=JSON.parse(s).map(norm);return}}catch(e){}
+  const t=new Date(),y=new Date(Date.now()-864e5);
+  items=[norm({title:'给佟掌柜核对本月账目',note:'记得找秀才帮忙。',who:'吕秀才',pr:3,d:ymd(t)}),
+         norm({title:'后厨备好明天的菜',note:'葱、姜、蒜,别忘了。',who:'李大嘴',pr:2,d:ymd(y),at:Date.now()-1})];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){return false}}
+const BKEY='tongfu-bills-v1';
+function saveB(){try{localStorage.setItem(BKEY,JSON.stringify(bills));return true}catch(e){return false}}
+const saveSoonB=()=>{clearTimeout(tmB);tmB=setTimeout(saveB,300)};
+function normB(b){return {id:String(b.id||uid()),d:/^\d{4}-\d\d-\d\d$/.test(b.d)?b.d:ymd(new Date()),t:String(b.t||''),g:String(b.g||'').trim().slice(0,20),a:Math.round((parseFloat(b.a)||0)*100)/100,at:+b.at||Date.now()}}
+function loadB(){try{const s=localStorage.getItem(BKEY);if(s)bills=JSON.parse(s).map(normB)}catch(e){}}
+const money=n=>'¥'+(Math.round(n*100)/100).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const sum=a=>a.reduce((s,b)=>s+b.a,0);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+function card(i){
+  const pv=i.ph.length?`<img src="${i.ph[0]}" alt="">`:`<div class="txt">${esc((i.todos.map(t=>(t.d?'● ':'○ ')+t.t).join('\n')||i.note||i.title).slice(0,120))}</div>`;
+  return `<div class="c p${i.pr}${i.done?' done':''}" data-id="${i.id}"><div class="pv">${pv}${i.done?'<span class="ok">✓</span>':''}</div><div class="ct">${esc(i.title||'新备忘录')}</div><div class="cd">${ROLES[i.who]} ${fmt(i.d)}</div></div>`;
+}
+function render(){
+  const list=items.filter(i=>!q||(i.title+i.note+i.who).includes(q)).sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);
+  const g={};list.forEach(i=>{const k=i.d.slice(0,7);(g[k]=g[k]||[]).push(i)});
+  const ny=new Date().getFullYear();
+  $('list').innerHTML=list.length?Object.keys(g).sort().reverse().map(m=>{
+    const [y,mm]=m.split('-').map(Number);
+    return `<h2>${y!==ny?y+'年 ':''}${MON[mm-1]}月</h2><div class="grid">${g[m].map(card).join('')}</div>`}).join('')
+    :`<div class="empty">${q?'没有找到':'客官,暂无记事。点右下角 ✎ 记一笔。'}</div>`;
+  $('cnt').textContent=`${items.length} 个备忘录`;
+}
+
+function fill(){
+  const d=parse(cur.d);
+  $('dtl').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  $('dts').textContent=`${WK[d.getDay()]} · 点击改日期`;
+  $('dp').value=cur.d;$('ti').value=cur.title;$('no').value=cur.note;
+  $('who').value=cur.who;$('pr').value=cur.pr;$('dn').checked=cur.done;$('ti').classList.toggle('s',cur.done);renderTd();renderBl();renderPh();
+}
+function renderPh(){
+  $('ph').innerHTML=cur.ph.map((p,k)=>`<div class="pi"><img src="${p}" alt=""><button class="x" data-k="${k}">✕</button></div>`).join('');
+}
+function openNote(id){
+  cur=items.find(i=>i.id===id);if(!cur)return;
+  fill();$('vl').hidden=true;$('vn').hidden=false;scrollTo(0,0);
+}
+function closeNote(){
+  bills=bills.filter(b=>b.t.trim()||b.a);saveB();
+  if(cur)cur.todos=cur.todos.filter(t=>t.t.trim());
+  if(cur&&!cur.title&&!cur.note&&!cur.ph.length&&!cur.todos.length)items=items.filter(i=>i!==cur);
+  cur=null;save();$('vn').hidden=true;$('vl').hidden=false;render();
+}
+function edit(){if(!cur)return;
+  cur.title=$('ti').value;cur.note=$('no').value;cur.who=$('who').value;cur.pr=+$('pr').value;cur.done=$('dn').checked;$('ti').classList.toggle('s',cur.done);
+  clearTimeout(tm);tm=setTimeout(save,300);
+}
+function compress(f){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;
+  r.onload=()=>{const im=new Image();im.onerror=rej;
+    im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      res(c.toDataURL('image/jpeg',.72))};
+    im.src=r.result};r.readAsDataURL(f)})}
+async function addPhotos(files){
+  for(const f of files){
+    try{const p=await compress(f);cur.ph.push(p);
+      if(!save()){cur.ph.pop();toast('存储空间已满,这张放不下');break}}
+    catch(e){toast('这张照片读取失败')}
+  }
+  renderPh();
+}
+
+function build(kind){
+  const d=new Date(),stamp=ymd(d),srt=[...items].sort((a,b)=>b.d.localeCompare(a.d));
+  if(kind==='json')return {name:`同福客栈备忘录-${stamp}.json`,data:JSON.stringify({app:'tongfu-memo',version:3,exportedAt:d.toISOString(),items,bills},null,2)};
+  if(kind==='bill'){const c=v=>'"'+String(v).replace(/"/g,'""')+'"';return {name:`同福账房-${stamp}.csv`,data:'\ufeff'+['日期,游戏,备注,金额(元)'].concat([...bills].sort((a,b)=>a.d.localeCompare(b.d)||a.at-b.at).map(b=>[b.d,b.g,b.t,b.a].map(c).join(',')),['合计,,,'+Math.round(sum(bills)*100)/100,'','按游戏小计'].concat(gameStats().map(([k,v])=>['',k,v.n+'笔',Math.round(v.t*100)/100].map(c).join(',')))).join('\r\n')}}
+  if(kind==='csv'){const c=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    return {name:`同福客栈备忘录-${stamp}.csv`,data:'\ufeff'+['日期,标题,详情,负责人,缓急,状态,照片数,待办'].concat(srt.map(i=>[i.d,i.title,i.note,i.who,PR[i.pr],i.done?'已办':'待办',i.ph.length,i.todos.map(t=>(t.d?'✓':'○')+t.t).join('; ')].map(c).join(','))).join('\r\n')};}
+  return {name:`同福客栈备忘录-${stamp}.txt`,data:'【同福客栈备忘录】'+stamp+'\n\n'+srt.map(i=>`${i.d}  ${i.done?'[✓]':'[ ]'} ${i.title||'(无标题)'}(${i.who} · ${PR[i.pr]}${i.ph.length?' · 照片'+i.ph.length+'张':''})${i.todos.map(t=>'\n    '+(t.d?'[✓] ':'[ ] ')+t.t).join('')}${i.note?'\n    '+i.note.replace(/\n/g,'\n    '):''}`).join('\n\n')};
+}
+async function doExport(kind){
+  if(kind==='bill'?!bills.length:(!items.length&&!bills.length)){toast('还没有可导出的内容');return}
+  const {name,data}=build(kind);let dl=null;
+  try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:name,data});toast('已保存');return}catch(e){if(e&&e.code==='declined'){toast('已取消');return}}}
+  $('fb').hidden=false;$('fbt').value=data;toast('请复制内容保存');
+}
+
+$('who').innerHTML=Object.keys(ROLES).map(r=>`<option value="${r}">${ROLES[r]} ${r}</option>`).join('');
+$('quote').onclick=()=>{$('quote').textContent='🏮 '+QUOTES[Math.floor(Math.random()*QUOTES.length)]};
+document.querySelector('.crew').onclick=e=>{const s=e.target.closest('svg');if(s)toast(s.dataset.q)};
+$('list').onclick=e=>{const c=e.target.closest('.c');if(c)openNote(c.dataset.id)};
+$('q').oninput=e=>{q=e.target.value.trim();render()};
+$('new').onclick=()=>{const n=norm({d:ymd(new Date()),at:Date.now()});items.unshift(n);openNote(n.id);$('ti').focus()};
+$('back').onclick=closeNote;
+['ti','no'].forEach(id=>$(id).oninput=edit);['who','pr','dn'].forEach(id=>$(id).onchange=edit);
+$('dp').onchange=e=>{if(cur&&e.target.value){cur.d=e.target.value;save();fill()}};
+function renderTd(fid){
+  $('tds').innerHTML=cur.todos.map(t=>`<div class="td${t.d?' on':''}" data-id="${t.id}"><button class="cb" aria-label="完成">✓</button><input class="tt" value="${esc(t.t)}" maxlength="120" placeholder="待办事项"><button class="tx" aria-label="删除">✕</button></div>`).join('');
+  if(fid){const el=$('tds').querySelector(`[data-id="${fid}"] .tt`);if(el)el.focus()}
+}
+const saveSoon=()=>{clearTimeout(tm);tm=setTimeout(save,300)};
+$('atd').onclick=()=>{const t={id:uid(),t:'',d:false};cur.todos.push(t);renderTd(t.id)};
+$('tds').onclick=e=>{const r=e.target.closest('.td');if(!r)return;const t=cur.todos.find(x=>x.id===r.dataset.id);if(!t)return;
+  if(e.target.closest('.cb')){t.d=!t.d;r.classList.toggle('on',t.d);saveSoon()}
+  else if(e.target.closest('.tx')){cur.todos=cur.todos.filter(x=>x!==t);renderTd();save()}};
+$('tds').oninput=e=>{const r=e.target.closest('.td'),t=r&&cur.todos.find(x=>x.id===r.dataset.id);if(t){t.t=e.target.value;saveSoon()}};
+$('tds').onkeydown=e=>{const r=e.target.closest('.td');if(!r)return;const i=cur.todos.findIndex(x=>x.id===r.dataset.id);if(i<0)return;
+  if(e.key==='Enter'){e.preventDefault();const n={id:uid(),t:'',d:false};cur.todos.splice(i+1,0,n);renderTd(n.id)}
+  else if(e.key==='Backspace'&&!cur.todos[i].t){e.preventDefault();cur.todos.splice(i,1);renderTd(cur.todos[i-1]&&cur.todos[i-1].id);save()}};
+function renderBl(fid){
+  const L=bills.filter(b=>b.d===cur.d);
+  $('bls').innerHTML=L.length?`<div class="bh">💰 当天账目 <b>${money(sum(L))}</b></div>`+L.map(b=>`<div class="bi" data-id="${b.id}"><input class="bg" list="gl" value="${esc(b.g)}" maxlength="20" placeholder="游戏"><input class="bt" value="${esc(b.t)}" maxlength="40" placeholder="备注"><input class="ba" type="number" inputmode="decimal" step="0.01" min="0" value="${b.a||''}" placeholder="0"><span>元</span><button class="tx" aria-label="删除">✕</button></div>`).join(''):'';
+  if(fid){const el=$('bls').querySelector(`[data-id="${fid}"] .bt`);if(el)el.focus()}
+}
+$('abl').onclick=()=>{const b=normB({d:cur.d,a:0,g:lastG});bills.push(b);renderBl(b.id)};
+$('bls').oninput=e=>{const r=e.target.closest('.bi'),b=r&&bills.find(x=>x.id===r.dataset.id);if(!b)return;
+  if(e.target.classList.contains('bt'))b.t=e.target.value;else if(e.target.classList.contains('bg')){b.g=e.target.value.trim().slice(0,20);lastG=b.g;renderGl()}else b.a=Math.round((parseFloat(e.target.value)||0)*100)/100;
+  const h=$('bls').querySelector('.bh b');if(h)h.textContent=money(sum(bills.filter(x=>x.d===cur.d)));saveSoonB()};
+$('bls').onclick=e=>{const x=e.target.closest('.tx');if(!x)return;const r=x.closest('.bi');bills=bills.filter(b=>b.id!==r.dataset.id);renderBl();saveB()};
+function renderLedger(){
+  const ym=ymd(new Date()).slice(0,7),g={};
+  if(gf&&!bills.some(b=>(b.g||'未分类')===gf))gf='';
+  const B=gf?bills.filter(b=>(b.g||'未分类')===gf):bills;renderGames();
+  $('tall').textContent=money(sum(B));$('tmon').textContent=money(sum(B.filter(b=>b.d.startsWith(ym))));$('tcnt').textContent=B.length;
+  B.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at).forEach(b=>{const m=b.d.slice(0,7);g[m]=g[m]||{};(g[m][b.d]=g[m][b.d]||[]).push(b)});
+  $('bl').innerHTML=B.length?Object.keys(g).sort().reverse().map(m=>{const [y,mm]=m.split('-').map(Number),days=g[m];
+    return `<h2>${y}年${MON[mm-1]}月 <span class="ms">${money(sum(Object.values(days).flat()))}</span></h2>`+Object.keys(days).sort().reverse().map(d=>`<div class="dg"><div class="dh" data-d="${d}"><span>${fmt(d)} ${WK[parse(d).getDay()]}</span><b>${money(sum(days[d]))}</b></div>${days[d].map(b=>`<div class="bi2" data-id="${b.id}"><span>${b.g?`<i class="gc">${esc(b.g)}</i>`:''}${esc(b.t||'未备注')}</span><span>${money(b.a)}</span><button class="tx" aria-label="删除">✕</button></div>`).join('')}</div>`).join('')}).join(''):'<div class="empty">还没记账。<br>在上面记下第一笔吧。</div>';
+}
+function openDay(d){let m=items.find(i=>i.d===d);if(!m){m=norm({d,at:Date.now()});items.unshift(m)}$('vb').hidden=true;openNote(m.id)}
+$('lg').onclick=()=>{$('vl').hidden=true;$('vb').hidden=false;$('bd').value=ymd(new Date());$('bg').value=lastG;renderLedger();scrollTo(0,0)};
+$('bk').onclick=()=>{$('vb').hidden=true;$('vl').hidden=false};
+$('badd').onclick=()=>{const v=$('bamt').value,a=parseFloat(v);if(v===''||!(a>=0)){toast('先填金额');$('bamt').focus();return}
+  bills.push(normB({d:$('bd').value||ymd(new Date()),t:$('bnote').value.trim(),g:$('bg').value,a}));lastG=$('bg').value.trim().slice(0,20);renderGl();
+  if(!saveB())toast('存储空间已满');else toast('已记账');
+  $('bnote').value='';$('bamt').value='';renderLedger()};
+$('bl').onclick=e=>{const x=e.target.closest('.tx');
+  if(x){const r=x.closest('.bi2');if(x.dataset.s){bills=bills.filter(b=>b.id!==r.dataset.id);saveB();renderLedger()}else{x.dataset.s=1;x.textContent='删除?';setTimeout(()=>{if(x.isConnected){delete x.dataset.s;x.textContent='✕'}},2500)}return}
+  const h=e.target.closest('.dh');if(h)openDay(h.dataset.d)};
+let gf='',lastG='';
+function gameStats(){const m={};bills.forEach(b=>{const k=b.g||'未分类';m[k]=m[k]||{t:0,n:0};m[k].t+=b.a;m[k].n++});return Object.entries(m).sort((a,b)=>b[1].t-a[1].t)}
+function renderGl(){$('gl').innerHTML=[...new Set(bills.map(b=>b.g).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}
+function renderGames(){
+  const S=gameStats(),mx=Math.max(1,...S.map(s=>s[1].t));
+  $('gs').innerHTML=S.length?`<div class="gh">按游戏${gf?` · 只看「${esc(gf)}」<a id="gx">取消</a>`:'(点一个可筛选)'}</div>`+S.map(([k,v])=>`<div class="gr${k===gf?' on':''}" data-g="${esc(k)}"><span class="gn">${esc(k)}</span><div class="gbar"><i style="width:${Math.round(v.t/mx*100)}%"></i></div><b>${money(v.t)}</b><small>${v.n}笔</small></div>`).join(''):'';
+}
+$('gs').onclick=e=>{const r=e.target.closest('.gr');if(r){gf=gf===r.dataset.g?'':r.dataset.g;renderLedger()}else if(e.target.id==='gx'){gf='';renderLedger()}};
+$('plus').onclick=()=>$('pf').click();
+$('pf').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(cur&&f.length)await addPhotos(f)};
+$('ph').onclick=e=>{const b=e.target.closest('.x');if(!b)return;
+  if(b.dataset.s){cur.ph.splice(+b.dataset.k,1);save();renderPh()}
+  else{b.dataset.s=1;b.textContent='删除?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='✕'}},2500)}};
+$('del').onclick=function(){
+  if(this.dataset.s){items=items.filter(i=>i!==cur);cur=null;this.dataset.s='';save();closeNote()}
+  else{this.dataset.s=1;this.textContent='❓';toast('再点一次删除这条');setTimeout(()=>{this.dataset.s='';this.textContent='🗑'},2500)}};
+const openS=()=>{$('fb').hidden=true;$('sheet').hidden=false};
+$('m1').onclick=openS;$('m2').onclick=openS;$('cs').onclick=()=>$('sheet').hidden=true;
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>doExport(b.dataset.ex));
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('fbt').value);toast('已复制')}catch(e){$('fbt').select();toast('请手动复制选中内容')}};
+$('imp').onclick=()=>$('jf').click();
+$('jf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result),arr=Array.isArray(j)?j:j.items;if(!Array.isArray(arr))throw 0;
+    const have=new Set(items.map(i=>i.id));let n=0;
+    arr.forEach(i=>{if(i&&(i.title||i.note)&&!have.has(String(i.id))){items.push(norm(i));n++}});
+    if(Array.isArray(j.bills)){const hb=new Set(bills.map(b=>b.id));j.bills.forEach(b=>{if(b&&!hb.has(String(b.id))){bills.push(normB(b));n++}});saveB()}
+    save();render();$('sheet').hidden=true;toast(`导入 ${n} 条`)}catch(x){toast('文件格式不对,请选本页导出的 JSON')}
+    e.target.value=''};r.readAsText(f)};
+$('clr').onclick=function(){
+  if(this.dataset.s){items=[];bills=[];this.dataset.s='';this.textContent='清空全部';save();saveB();render();$('sheet').hidden=true;toast('已清空')}
+  else{this.dataset.s=1;this.textContent='再点一次确认清空';setTimeout(()=>{this.dataset.s='';this.textContent='清空全部'},2500)}};
+load();loadB();renderGl();lastG=(bills.slice().sort((a,b)=>b.at-a.at)[0]||{}).g||'';$('quote').click();render();
+</script>
+</body>
+</html>
